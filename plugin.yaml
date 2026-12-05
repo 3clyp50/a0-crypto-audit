@@ -1,0 +1,7 @@
+name: crypto_audit
+title: Crypto Audit
+description: "Audit any folder, file or Git repository for cryptographic vulnerabilities, from broken ciphers and hashes to disabled TLS checks, then get triaged findings, fix diffs and a post-quantum inventory."
+version: 1.0.0
+settings_sections: []
+per_project_config: false
+per_agent_config: false
