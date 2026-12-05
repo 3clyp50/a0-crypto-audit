@@ -24,6 +24,10 @@ Agent Zero loads the `crypto-audit` skill, runs the scanner through code executi
 
 It edits files only when you ask. Git URLs are shallow-cloned into a temporary folder, so fixes can be shown as a `git diff` without touching your own checkout. Nothing is pushed.
 
+![Agent Zero loads the crypto-audit skill and scans OWASP Juice Shop, with key material masked in the report](screenshots/scan.webp)
+
+![The triaged report: prioritized findings with source evidence, lower-priority notes, post-quantum planning and scope](screenshots/report.webp)
+
 ## What it checks
 
 | Severity | Rule | Examples |
