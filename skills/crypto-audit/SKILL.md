@@ -31,6 +31,7 @@ Scan a codebase with `scripts/crypto_audit.py`, confirm each match in context, t
 - `audit(target, ref=None, min_severity="info", limit=20)`:
   - `target` is a folder, a single file or a Git URL (`https://`, `ssh://`, `git://` or `user@host:path`). A URL is shallow-cloned into a new temporary folder; the report names that folder and the commit.
   - `ref` is a branch or tag of the URL. `min_severity` is `critical`, `high`, `medium`, `low` or `info`. `limit` caps the locations listed per rule.
+- The report masks secret values and private-key bodies, so it is safe to print. Run it yourself in this chat rather than delegating the scan.
 - For a folder on the user's computer, add `"destination": "host"` (A0 CLI or A0 Launcher connected). Paths in the report are then host paths.
 - Private repositories need the destination's own Git credentials. If the clone asks for them, tell the user and audit a folder they cloned instead. Never ask for tokens in chat.
 - Large repositories can take a while. If the call returns before the report, poll with `runtime: output` on the same session.
