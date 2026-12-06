@@ -8,7 +8,11 @@ Install **Crypto Audit** from the Plugin Hub, or paste `https://github.com/3clyp
 
 ## Use
 
-Just ask in any chat:
+Open **Plugins**, find **Crypto Audit** and click **Open**. Enter a folder, file or Git URL (with an optional branch), choose how much to report, then click **Start audit**. A new chat opens with the request, so you can follow the agent and ask about any finding.
+
+![The Crypto Audit page: a Git URL, report scope and the request it will send](screenshots/start.webp)
+
+Or just ask in any chat:
 
 - "Audit https://github.com/owner/repo for cryptographic vulnerabilities."
 - "Run a crypto audit on /a0/usr/workdir/my-app and propose fixes."

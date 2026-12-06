@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" class="crypto-audit-modal">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crypto Audit</title>
+  <script type="module" src="/plugins/crypto_audit/webui/crypto-audit-store.js"></script>
+</head>
+<body>
+  <div x-data>
+    <template x-if="$store.cryptoAudit">
+      <main class="ca-shell" x-data="{ audit: $store.cryptoAudit }">
+        <header class="ca-intro">
+          <img src="/plugins/crypto_audit/webui/thumbnail.webp" alt="" aria-hidden="true">
+          <div>
+            <h1>Audit code for weak cryptography</h1>
+            <p>Agent Zero scans a folder, file or Git repository, checks every match in context and proposes fixes. Files change only when you ask, and secret values stay masked.</p>
+          </div>
+        </header>
+
+        <section class="ca-field">
+          <label for="ca-target">What should Agent Zero audit?</label>
+          <div class="ca-input">
+            <x-icon :name="audit.isUrl ? 'link' : 'folder'" aria-hidden="true"></x-icon>
+            <input id="ca-target" type="text" x-model="audit.target" spellcheck="false" autocomplete="off"
+                   placeholder="https://github.com/owner/repo or /a0/usr/workdir/my-app"
+                   x-init="$nextTick(() => $el.focus())" @keydown.enter="audit.start()">
+          </div>
+          <p class="ca-hint" x-show="!audit.target.trim()">
+            New here? <button type="button" class="ca-link" @click="audit.target = audit.sample">Try OWASP Juice Shop</button>, an app that is insecure on purpose.
+          </p>
+          <p class="ca-hint" x-show="audit.isUrl">Cloned into a temporary folder. Private repositories need Git credentials where the scan runs.</p>
+        </section>
+
+        <section class="ca-field" x-show="audit.isUrl">
+          <label for="ca-ref">Branch or tag <small>optional</small></label>
+          <div class="ca-input">
+            <x-icon name="call_split" aria-hidden="true"></x-icon>
+            <input id="ca-ref" type="text" x-model="audit.ref" spellcheck="false" autocomplete="off"
+                   placeholder="Default branch" @keydown.enter="audit.start()">
+          </div>
+        </section>
+
+        <section class="ca-field" x-show="audit.target.trim() && !audit.isUrl">
+          <span class="ca-label" id="ca-where">Where is it?</span>
+          <div class="ca-choices ca-two" role="radiogroup" aria-labelledby="ca-where">
+            <button type="button" class="ca-choice" role="radio" :aria-checked="!audit.onHost" @click="audit.onHost = false">
+              <x-icon name="deployed_code" aria-hidden="true"></x-icon>
+              <span><strong>In Agent Zero</strong><small>Workdir, projects or a sandbox</small></span>
+            </button>
+            <button type="button" class="ca-choice" role="radio" :aria-checked="audit.onHost" @click="audit.onHost = true">
+              <x-icon name="computer" aria-hidden="true"></x-icon>
+              <span><strong>On my computer</strong><small>Needs A0 CLI or A0 Launcher</small></span>
+            </button>
+          </div>
+        </section>
+
+        <section class="ca-field">
+          <span class="ca-label" id="ca-scope">Report</span>
+          <div class="ca-choices" role="radiogroup" aria-labelledby="ca-scope">
+            <template x-for="scope in audit.scopes" :key="scope.id">
+              <button type="button" class="ca-choice" role="radio" :aria-checked="audit.severity === scope.id" @click="audit.severity = scope.id">
+                <span><strong x-text="scope.label"></strong><small x-text="scope.hint"></small></span>
+              </button>
+            </template>
+          </div>
+        </section>
+
+        <section class="ca-field">
+          <span class="ca-label">Starts a new chat with</span>
+          <blockquote class="ca-preview" x-text="audit.prompt"></blockquote>
+          <p class="ca-hint">You can also ask like this in any chat.</p>
+        </section>
+
+        <footer class="modal-footer" data-modal-footer>
+          <button type="button" class="btn btn-ok" :disabled="!$store.cryptoAudit.target.trim() || $store.cryptoAudit.starting" @click="$store.cryptoAudit.start()">
+            <x-icon name="policy" aria-hidden="true"></x-icon> Start audit
+          </button>
+          <button type="button" class="btn btn-cancel" @click="closeModal()">Cancel</button>
+        </footer>
+      </main>
+    </template>
+  </div>
+
+  <style>
+    .modal-inner.crypto-audit-modal { width: min(92vw, 680px); }
+    .ca-shell { display: flex; flex-direction: column; gap: 1.15rem; padding: .35rem var(--spacing-lg) var(--spacing-lg); color: var(--color-text); }
+    .ca-intro { display: flex; align-items: center; gap: 1rem; padding-bottom: 1.15rem; border-bottom: 1px solid var(--color-border); }
+    .ca-intro img { width: 3.5rem; height: 3.5rem; flex: 0 0 auto; border-radius: .8rem; }
+    .ca-intro h1 { margin: 0 0 .3rem; font-size: 1.2rem; letter-spacing: -.015em; }
+    .ca-intro p { margin: 0; color: var(--color-text-secondary); font-size: .84rem; line-height: 1.5; }
+    .ca-field { display: flex; flex-direction: column; gap: .45rem; }
+    .ca-field > label, .ca-label { font-size: .8rem; font-weight: 650; }
+    .ca-field > label small { margin-left: .3rem; color: var(--color-text-secondary); font-weight: 400; }
+    .ca-input { display: flex; align-items: center; gap: .55rem; padding: 0 .75rem; border: 1px solid var(--color-border); border-radius: .6rem; background: var(--color-bg); transition: border-color var(--transition-speed); }
+    .ca-input:focus-within { border-color: var(--color-primary); }
+    .ca-input x-icon { color: var(--color-text-secondary); font-size: 1.15rem; }
+    .ca-input input { flex: 1; min-width: 0; padding: .65rem 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: .86rem; }
+    .ca-hint { margin: 0; color: var(--color-text-secondary); font-size: .74rem; line-height: 1.45; }
+    .ca-link { padding: 0; border: 0; background: none; color: var(--color-primary); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+    .ca-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
+    .ca-choices.ca-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ca-choice { display: flex; align-items: flex-start; gap: .6rem; min-width: 0; padding: .65rem .75rem; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-bg); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color var(--transition-speed), background var(--transition-speed); }
+    .ca-choice:hover { background: var(--color-bg-secondary); }
+    .ca-choice:focus-visible, .ca-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .ca-choice[aria-checked="true"] { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 8%, var(--color-bg)); }
+    .ca-choice x-icon { color: var(--color-text-secondary); font-size: 1.25rem; }
+    .ca-choice[aria-checked="true"] x-icon { color: var(--color-primary); }
+    .ca-choice > span { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+    .ca-choice strong { font-size: .82rem; }
+    .ca-choice small { color: var(--color-text-secondary); font-size: .7rem; line-height: 1.35; text-wrap: balance; }
+    .ca-preview { margin: 0; padding: .7rem .85rem; border-left: 3px solid var(--color-primary); border-radius: 0 .5rem .5rem 0; background: var(--color-bg-secondary); font-size: .82rem; line-height: 1.5; overflow-wrap: anywhere; }
+    @media (max-width: 560px) { .ca-choices, .ca-choices.ca-two { grid-template-columns: 1fr; } }
+  </style>
+</body>
+</html>
